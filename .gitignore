@@ -1,0 +1,36 @@
+# Rust
+target/
+**/*.rs.bk
+
+# build
+*.o
+*.out
+*.exe
+*.obj
+*.so
+*.a
+*.d
+
+# CMake build output
+build/
+CMakeFiles/
+CMakeCache.txt
+CMakeScripts/
+cmake_install.cmake
+Makefile
+
+
+# General
+.DS_Store
+*.log
+*.swp
+*.tmp
+
+
+# IDE
+.vscode/
+.idea/
+
+
+lang-plugin-go/
+sanity/call_from_python/metaffi_out.txt

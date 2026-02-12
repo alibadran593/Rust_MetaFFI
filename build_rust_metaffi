@@ -1,0 +1,37 @@
+#!/bin/bash
+set -e
+
+RUST_DIR="/usr/local/metaffi/rust"
+BACKUP_DIR="/code/backup"
+TS=$(date +"%Y%m%d_%H%M%S")
+
+echo "Ensuring $RUST_DIR exists..."
+mkdir -p "$RUST_DIR"
+
+echo "Creating backup at $BACKUP_DIR/$TS ..."
+mkdir -p "$BACKUP_DIR/$TS"
+# backup only relevant files
+cp $RUST_DIR/*.so "$BACKUP_DIR/$TS" 2>/dev/null || echo "failed to backup .so files."
+cp $RUST_DIR/*.h "$BACKUP_DIR/$TS" 2>/dev/null || echo "failed to backup .h files."
+
+echo "Building idl..."
+cd idl/
+go build -buildmode=c-shared -o metaffi.idl.rs.so
+cp metaffi.idl.rs.* "$RUST_DIR"
+
+echo "Building compiler..."
+cd ../compiler/
+go build -buildmode=c-shared -o metaffi.compiler.rust.so
+cp metaffi.compiler.rust.* "$RUST_DIR"
+
+echo "Building rust runtime..."
+cd ../rust_runtime/
+RUSTFLAGS="--cap-lints=allow -Awarnings" cargo build --release --quiet
+
+cp target/release/librust_runtime.so "$RUST_DIR/xllr.rust.so"
+
+echo "Adjusting permissions..."
+chmod +w "$RUST_DIR"/*.so
+
+echo "Done."
+
